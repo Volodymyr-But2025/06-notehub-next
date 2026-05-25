@@ -1,18 +1,22 @@
 import type { DehydratedState } from "@tanstack/react-query";
-import { QueryClient, dehydrate } from "@tanstack/react-query";
+import {
+  HydrationBoundary,
+  QueryClient,
+  dehydrate,
+} from "@tanstack/react-query";
 import { fetchNoteById } from "@/lib/api";
 import NoteDetailsClient from "./NoteDetails.client";
 
 export const dynamic = "force-dynamic";
 
 interface NoteDetailsPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 const NoteDetailsPage = async ({ params }: NoteDetailsPageProps) => {
-  const { id } = params;
+  const { id } = await params;
   const queryClient = new QueryClient();
 
   await queryClient.prefetchQuery({
@@ -22,7 +26,11 @@ const NoteDetailsPage = async ({ params }: NoteDetailsPageProps) => {
 
   const dehydratedState: DehydratedState = dehydrate(queryClient);
 
-  return <NoteDetailsClient dehydratedState={dehydratedState} />;
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <NoteDetailsClient />
+    </HydrationBoundary>
+  );
 };
 
 export default NoteDetailsPage;

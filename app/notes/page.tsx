@@ -1,5 +1,9 @@
 import type { DehydratedState } from "@tanstack/react-query";
-import { QueryClient, dehydrate } from "@tanstack/react-query";
+import {
+  HydrationBoundary,
+  QueryClient,
+  dehydrate,
+} from "@tanstack/react-query";
 import { fetchNotes } from "@/lib/api";
 import NotesClient from "./Notes.client";
 
@@ -15,7 +19,11 @@ const NotesPage = async () => {
 
   const dehydratedState: DehydratedState = dehydrate(queryClient);
 
-  return <NotesClient dehydratedState={dehydratedState} />;
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <NotesClient />
+    </HydrationBoundary>
+  );
 };
 
 export default NotesPage;
