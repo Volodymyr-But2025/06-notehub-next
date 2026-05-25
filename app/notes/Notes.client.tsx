@@ -8,6 +8,7 @@ import NoteList from "@/components/NoteList/NoteList";
 import Pagination from "@/components/Pagination/Pagination";
 import Modal from "@/components/Modal/Modal";
 import NoteForm from "@/components/NoteForm/NoteForm";
+import { useDebouncedCallback } from "use-debounce";
 
 function NotesClient() {
   const [query, setQuery] = useState("");
@@ -32,10 +33,18 @@ function NotesClient() {
   const notes = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 0;
 
-  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
-    setPage(1);
-  };
+  const handleSearch = useDebouncedCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setQuery(event.target.value);
+      setPage(1);
+    },
+    300,
+  );
+
+  //   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //     setQuery(event.target.value);
+  //     setPage(1);
+  //   };
 
   const handlePageChange = (nextPage: number) => {
     setPage(nextPage);
