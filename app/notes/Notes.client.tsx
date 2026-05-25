@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchNotes, type FetchNotesResponse } from "@/lib/api";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import NoteList from "@/components/NoteList/NoteList";
@@ -28,6 +28,7 @@ function NotesClient() {
     queryKey,
     queryFn: () => fetchNotes(query, page),
     staleTime: 1000 * 60,
+    placeholderData: keepPreviousData,
   });
 
   const notes = data?.notes ?? [];
